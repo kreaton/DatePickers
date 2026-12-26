@@ -1,0 +1,44 @@
+name: Publish
+
+# Builds every push and pull request. On main, the package also goes to GitHub Packages. A version that is
+# already there is left alone, so a new one is published by raising Version in Kreaton.DatePickers.csproj.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: publish-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: write # push the package
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Build
+        run: dotnet build DatePickers.slnx -c Release
+
+      - name: Pack
+        run: dotnet pack Kreaton.DatePickers -c Release --no-build
+
+      - name: Publish to GitHub Packages
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        shell: pwsh
+        run: dotnet nuget push (Get-Item packed/*.nupkg).FullName --source https://nuget.pkg.github.com/kreaton/index.json --api-key $env:GITHUB_TOKEN --skip-duplicate
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

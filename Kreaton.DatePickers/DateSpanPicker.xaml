@@ -1,0 +1,24 @@
+<UserControl x:Class="Kreaton.DatePickers.DateSpanPicker" x:Name="Root"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:Kreaton.DatePickers"
+             Focusable="False">
+    <DockPanel>
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
+            <RepeatButton Content="‹" Width="30" Focusable="False" Click="OnPrevious"
+                          ToolTip="Previous period" AutomationProperties.Name="Previous period" />
+            <TextBox x:Name="Box" Width="200" Margin="4,0" Padding="2,4" TextAlignment="Center" TabIndex="1"
+                     AutomationProperties.Name="Date range"
+                     TextChanged="OnTyped" LostKeyboardFocus="OnBoxLeft"
+                     GotKeyboardFocus="OnBoxEntered" PreviewMouseLeftButtonDown="OnBoxPressed" />
+            <RepeatButton Content="›" Width="30" Focusable="False" Click="OnNext"
+                          ToolTip="Next period" AutomationProperties.Name="Next period" />
+            <TextBlock x:Name="Info" Margin="10,0,0,0" VerticalAlignment="Center" />
+        </StackPanel>
+        <local:DateSpanGrid x:Name="Tiles" KeyboardNavigation.TabIndex="0" TextInput="OnGridText"
+                            Span="{Binding Span, ElementName=Root, Mode=TwoWay}"
+                            MinYear="{Binding MinYear, ElementName=Root}"
+                            MaxYear="{Binding MaxYear, ElementName=Root}"
+                            UsedDates="{Binding UsedDates, ElementName=Root}" />
+    </DockPanel>
+</UserControl>

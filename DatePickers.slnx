@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="Demo/DateSpanDemo.csproj" />
+  <Project Path="Kreaton.DatePickers/Kreaton.DatePickers.csproj" />
+</Solution>
